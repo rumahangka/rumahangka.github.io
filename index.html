@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RumahAngka - Belajar Nilai Tempat</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background-color: #f0f9ff;
+            background-image: radial-gradient(#bae6fd 1px, transparent 1px);
+            background-size: 20px 20px;
+            overflow-x: hidden;
+            touch-action: pan-y;
+        }
+
+        #login-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: calc(100vh - 100px);
+            flex-grow: 1;
+        }
+
+        input[type="text"],
+        input[type="tel"],
+        select {
+            caret-color: #4f46e5;
+        }
+
+        .btn-3d {
+            transition: all 0.1s;
+        }
+
+        .btn-3d:active {
+            transform: translateY(3px);
+            box-shadow: 0px 0px 0px 0px !important;
+        }
+
+        @media (hover: hover) {
+            .hover-bounce:hover {
+                transform: translateY(-4px) scale(1.02);
+                transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            }
+
+            .digit-card:hover {
+                transform: scale(1.1) rotate(2deg);
+                filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.15));
+                z-index: 10;
+            }
+        }
+
+        .digit-card {
+            transition: all 0.3s;
+            cursor: pointer;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .animate-pop {
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .hidden-custom {
+            display: none !important;
+        }
+
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .slot-box {
+            transition: all 0.3s;
+        }
+
+        .item-selected {
+            background-color: #fbbf24 !important;
+            color: white !important;
+            transform: scale(1.1) !important;
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.5) !important;
+            z-index: 50;
+        }
+
+        .draggable-source {
+            touch-action: none;
+            cursor: grab;
+            user-select: none;
+            transition: transform 0.1s, background-color 0.2s;
+        }
+
+        .draggable-source:active {
+            cursor: grabbing;
+        }
+
+        .dragging-clone {
+            position: fixed;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0.9 !important;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            transform: scale(1.1) rotate(-3deg);
+            background-color: #ecfdf5;
+            border-color: #059669;
+        }
+
+        .drop-hover {
+            background-color: #d1fae5 !important;
+            border-color: #10b981 !important;
+            transform: scale(1.02);
+            box-shadow: inset 0 0 0 3px #34d399;
+        }
+
+        .slot-filled {
+            border-style: solid !important;
+            background-color: #ffffff !important;
+        }
+
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col items-center text-slate-800 pb-4 md:pb-8">
+
+    <!-- HEADER RESPONSIVE -->
+    <header id="app-header"
+        class="hidden-custom w-full bg-white/95 backdrop-blur-sm shadow-md border-b-4 border-blue-400 sticky top-0 z-50 transition-all duration-300">
+        <div
+            class="max-w-7xl mx-auto px-3 md:px-4 py-2 md:py-3 flex flex-col md:flex-row justify-between items-center gap-2 md:gap-0">
+
+            <div class="flex items-center justify-between w-full md:w-auto">
+                <div class="flex items-center gap-2 cursor-pointer active:scale-95 transition"
+                    onclick="switchMode('menu')">
+                    <img src="https://iili.io/fvZTGII.png" class="w-8 h-8 md:w-10 md:h-10 object-contain drop-shadow-sm"
+                        alt="Logo">
+                    <h1
+                        class="text-lg md:text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600 tracking-wide">
+                        RumahAngka</h1>
+                </div>
+                <button onclick="toggleSound()" id="btn-sound-mobile"
+                    class="md:hidden bg-indigo-50 p-2 rounded-full text-indigo-600 active:bg-indigo-100"><i
+                        data-lucide="volume-2" class="w-5 h-5"></i></button>
+            </div>
+
+            <div
+                class="flex items-center gap-2 md:gap-4 w-full md:w-auto justify-center md:justify-end overflow-hidden">
+                <div
+                    class="flex gap-1 md:gap-2 bg-slate-100 p-1 rounded-full shadow-inner overflow-x-auto hide-scrollbar max-w-full">
+                    <button onclick="setGrade(1)" id="btn-grade-1"
+                        class="btn-3d flex-shrink-0 px-3 py-1 md:px-4 md:py-1.5 rounded-full border-b-2 font-bold text-[10px] md:text-sm transition-all whitespace-nowrap bg-white border-gray-200 text-gray-400">Kls
+                        1</button>
+                    <button onclick="setGrade(2)" id="btn-grade-2"
+                        class="btn-3d flex-shrink-0 px-3 py-1 md:px-4 md:py-1.5 rounded-full border-b-2 font-bold text-[10px] md:text-sm transition-all whitespace-nowrap bg-white border-gray-200 text-gray-400">Kls
+                        2</button>
+                    <button onclick="setGrade(3)" id="btn-grade-3"
+                        class="btn-3d flex-shrink-0 px-3 py-1 md:px-4 md:py-1.5 rounded-full border-b-2 font-bold text-[10px] md:text-sm transition-all whitespace-nowrap bg-white border-gray-200 text-gray-400">Kls
+                        3</button>
+                    <button onclick="setGrade(4)" id="btn-grade-4"
+                        class="btn-3d flex-shrink-0 px-3 py-1 md:px-4 md:py-1.5 rounded-full border-b-2 font-bold text-[10px] md:text-sm transition-all whitespace-nowrap bg-white border-gray-200 text-gray-400">Kls
+                        4</button>
+                    <button onclick="setGrade(5)" id="btn-grade-5"
+                        class="btn-3d flex-shrink-0 px-3 py-1 md:px-4 md:py-1.5 rounded-full border-b-2 font-bold text-[10px] md:text-sm transition-all whitespace-nowrap bg-white border-gray-200 text-gray-400">Kls
+                        5</button>
+                    <button onclick="setGrade(6)" id="btn-grade-6"
+                        class="btn-3d flex-shrink-0 px-3 py-1 md:px-4 md:py-1.5 rounded-full border-b-2 font-bold text-[10px] md:text-sm transition-all whitespace-nowrap bg-white border-gray-200 text-gray-400">Kls
+                        6</button>
+                </div>
+
+                <div class="flex gap-1">
+                    <button onclick="toggleSound()" id="btn-sound-desktop"
+                        class="hidden md:flex bg-indigo-100 hover:bg-indigo-200 text-indigo-700 p-2.5 rounded-full transition"
+                        title="Suara"><i data-lucide="volume-2" class="w-5 h-5"></i></button>
+                    <button onclick="showLogoutConfirm()"
+                        class="bg-red-100 hover:bg-red-200 text-red-600 p-2.5 rounded-full transition" title="Keluar"><i
+                            data-lucide="log-out" class="w-5 h-5"></i></button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- KONTEN UTAMA -->
+    <main class="w-full max-w-6xl mx-auto p-3 md:p-6 flex-grow flex flex-col items-center mt-2 md:mt-4">
+
+        <!-- 0. LAYAR LOGIN RESPONSIVE -->
+        <div id="login-screen" class="w-full max-w-md animate-pop px-2">
+            <div
+                class="bg-white rounded-2xl md:rounded-3xl p-5 md:p-8 shadow-xl border-b-4 md:border-b-8 border-indigo-200 text-center relative overflow-hidden">
+                <div
+                    class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400">
+                </div>
+
+                <div class="mb-4 md:mb-6 flex flex-col items-center">
+                    <img src="https://iili.io/fvZTGII.png"
+                        class="w-16 h-16 md:w-20 md:h-20 mb-2 object-contain drop-shadow-md animate-bounce" alt="Logo">
+                    <h2 class="text-2xl md:text-3xl font-extrabold text-slate-700">Selamat Datang!</h2>
+                    <p class="text-slate-500 text-xs md:text-sm">Pilih jenjang kelasmu untuk mulai belajar.</p>
+                </div>
+
+                <form id="login-form" onsubmit="handleLogin(event)" class="space-y-3 md:space-y-4 text-left">
+                    <div>
+                        <label class="block text-xs md:text-sm font-bold text-slate-600 mb-1">Nama Lengkap</label>
+                        <div class="relative">
+                            <i data-lucide="user"
+                                class="absolute left-3 top-2.5 md:top-3 text-slate-400 w-4 h-4 md:w-5 md:h-5"></i>
+                            <input type="text" id="input-nama" required
+                                class="w-full pl-9 md:pl-10 pr-4 py-2 md:py-3 text-sm md:text-base rounded-lg md:rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none transition bg-slate-50"
+                                placeholder="Contoh: Fudak Winduko">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs md:text-sm font-bold text-slate-600 mb-1">Asal Sekolah</label>
+                        <div class="relative">
+                            <i data-lucide="school"
+                                class="absolute left-3 top-2.5 md:top-3 text-slate-400 w-4 h-4 md:w-5 md:h-5"></i>
+                            <input type="text" id="input-sekolah" required
+                                class="w-full pl-9 md:pl-10 pr-4 py-2 md:py-3 text-sm md:text-base rounded-lg md:rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none transition bg-slate-50"
+                                placeholder="Contoh: SDN Ngadirejo 03">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 md:gap-4">
+                        <div>
+                            <label class="block text-xs md:text-sm font-bold text-slate-600 mb-1">Kecamatan</label>
+                            <input type="text" id="input-kecamatan" required
+                                class="w-full px-3 md:px-4 py-2 md:py-3 text-sm md:text-base rounded-lg md:rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none transition bg-slate-50"
+                                placeholder="Contoh: Wonoasri">
+                        </div>
+                        <div>
+                            <label class="block text-xs md:text-sm font-bold text-slate-600 mb-1">Pilih Kelas</label>
+                            <select id="input-kelas"
+                                class="w-full px-3 md:px-4 py-2 md:py-3 text-sm md:text-base rounded-lg md:rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none transition bg-slate-50 font-bold text-slate-700">
+                                <option value="1">Kelas 1</option>
+                                <option value="2">Kelas 2</option>
+                                <option value="3">Kelas 3</option>
+                                <option value="4">Kelas 4</option>
+                                <option value="5">Kelas 5</option>
+                                <option value="6">Kelas 6</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs md:text-sm font-bold text-slate-600 mb-1">Guru Favorit</label>
+                        <div class="relative">
+                            <i data-lucide="heart"
+                                class="absolute left-3 top-2.5 md:top-3 text-slate-400 w-4 h-4 md:w-5 md:h-5"></i>
+                            <input type="text" id="input-guru" required
+                                class="w-full pl-9 md:pl-10 pr-4 py-2 md:py-3 text-sm md:text-base rounded-lg md:rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none transition bg-slate-50"
+                                placeholder="Contoh: Pak Windu">
+                        </div>
+                    </div>
+
+                    <button type="submit" id="btn-login"
+                        class="btn-3d w-full bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-bold py-2.5 md:py-3 rounded-xl shadow-[0_4px_0_rgb(79,70,229)] text-base md:text-lg flex justify-center items-center gap-2 mt-4 md:mt-6 hover:brightness-110">
+                        <span>Mulai Petualangan</span> <i data-lucide="arrow-right" class="w-4 h-4 md:w-5 md:h-5"></i>
+                    </button>
+                </form>
+                <div id="login-loading" class="hidden-custom mt-4 text-center">
+                    <div class="loader"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 1. MENU UTAMA -->
+        <div id="main-menu" class="hidden-custom w-full animate-pop max-w-4xl px-2">
+            <div
+                class="bg-white rounded-3xl p-5 md:p-10 shadow-xl border-b-4 md:border-b-8 border-blue-200 text-center relative overflow-hidden">
+                <div
+                    class="absolute top-0 right-0 w-24 h-24 md:w-32 md:h-32 bg-yellow-200 rounded-full blur-3xl opacity-30 -mr-5 -mt-5 md:-mr-10 md:-mt-10">
+                </div>
+
+                <span
+                    class="bg-green-100 text-green-700 px-3 py-1 md:px-4 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-wide inline-block mb-3 md:mb-6">Kurikulum
+                    Merdeka</span>
+                <h2 class="text-2xl md:text-4xl font-extrabold text-slate-700 mb-1 md:mb-2">Halo, <span
+                        id="user-name-display" class="text-indigo-600">Sobat</span>! 👋</h2>
+                <p class="text-slate-500 mb-6 md:mb-8 text-sm md:text-base" id="grade-desc">Siap berpetualang dengan
+                    angka?</p>
+
+                <div class="grid grid-cols-2 gap-3 md:gap-6 max-w-lg mx-auto">
+                    <div onclick="switchMode('learn')"
+                        class="cursor-pointer bg-blue-50 border-2 md:border-4 border-blue-200 rounded-2xl md:rounded-3xl p-3 md:p-5 hover:bg-blue-100 transition hover-bounce group relative overflow-hidden flex flex-col items-center justify-center aspect-square text-center shadow-sm hover:shadow-md">
+                        <div
+                            class="absolute right-0 bottom-0 w-16 h-16 md:w-20 md:h-20 bg-blue-200 rounded-full blur-2xl opacity-50">
+                        </div>
+                        <div
+                            class="bg-blue-500 text-white w-10 h-10 md:w-16 md:h-16 rounded-xl md:rounded-2xl flex items-center justify-center mb-2 md:mb-3 text-xl md:text-2xl shadow-md group-hover:scale-110 transition shrink-0">
+                            <i data-lucide="book-open" class="w-5 h-5 md:w-8 md:h-8"></i></div>
+                        <h3 class="text-sm md:text-xl font-bold text-blue-800 leading-tight">Pelajari<br>Materi</h3>
+                    </div>
+
+                    <div onclick="switchMode('game-menu')"
+                        class="cursor-pointer bg-orange-50 border-2 md:border-4 border-orange-200 rounded-2xl md:rounded-3xl p-3 md:p-5 hover:bg-orange-100 transition hover-bounce group relative overflow-hidden flex flex-col items-center justify-center aspect-square text-center shadow-sm hover:shadow-md">
+                        <div
+                            class="absolute right-0 bottom-0 w-16 h-16 md:w-20 md:h-20 bg-orange-200 rounded-full blur-2xl opacity-50">
+                        </div>
+                        <div
+                            class="bg-orange-500 text-white w-10 h-10 md:w-16 md:h-16 rounded-xl md:rounded-2xl flex items-center justify-center mb-2 md:mb-3 text-xl md:text-2xl shadow-md group-hover:scale-110 transition shrink-0">
+                            <i data-lucide="gamepad-2" class="w-5 h-5 md:w-8 md:h-8"></i></div>
+                        <h3 class="text-sm md:text-xl font-bold text-orange-800 leading-tight">Arena<br>Main</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. MODE BELAJAR -->
+        <div id="learn-mode" class="hidden-custom w-full px-2">
+            <div class="bg-white rounded-3xl p-4 md:p-8 shadow-xl border-b-4 md:border-b-8 border-green-200 relative">
+                <button onclick="switchMode('menu')"
+                    class="absolute top-3 right-3 md:top-4 md:right-4 bg-slate-100 p-2 rounded-full hover:bg-red-100 hover:text-red-500 transition active:scale-90"><i
+                        data-lucide="x" class="w-5 h-5 md:w-6 md:h-6"></i></button>
+
+                <div class="flex items-center gap-2 md:gap-3 mb-4 md:mb-6">
+                    <div class="p-2 md:p-3 bg-green-100 rounded-xl text-green-600"><i data-lucide="search"
+                            class="w-5 h-5 md:w-6 md:h-6"></i></div>
+                    <div>
+                        <h2 class="text-lg md:text-2xl font-bold text-slate-700">Eksplorasi Angka</h2>
+                        <p class="text-slate-500 text-[10px] md:text-sm">Pahami nilai tempat suatu bilangan.</p>
+                    </div>
+                </div>
+
+                <!-- PENJELASAN MATERI (RATA KIRI) -->
+                <div id="learn-explanation"
+                    class="text-left mb-6 p-4 bg-blue-50 rounded-xl border-l-4 border-blue-400 text-sm md:text-base text-slate-700 leading-relaxed shadow-sm">
+                    <!-- Teks diisi lewat JavaScript -->
+                </div>
+
+                <div class="text-center mb-6 md:mb-8">
+                    <button onclick="generateLearnNumber()"
+                        class="btn-3d bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-6 md:py-3 md:px-8 rounded-full shadow-[0_4px_0_rgb(21,128,61)] text-sm md:text-lg flex items-center gap-2 mx-auto">
+                        <i data-lucide="refresh-cw" class="w-4 h-4 md:w-5 md:h-5"></i> Acak Bilangan
+                    </button>
+                </div>
+
+                <div id="learn-container"
+                    class="flex flex-wrap justify-center items-end gap-1.5 md:gap-3 mb-6 md:mb-8 min-h-[80px]"></div>
+
+                <div id="learn-info"
+                    class="bg-yellow-50 border-l-4 md:border-l-8 border-yellow-400 rounded-r-xl p-4 md:p-6 opacity-0 transition-all transform translate-y-4 shadow-sm text-left">
+                    <p class="text-slate-600 text-[10px] md:text-sm font-bold uppercase tracking-wider mb-1">Keterangan
+                        Angka</p>
+                    <div class="text-base md:text-xl text-slate-800 leading-relaxed">
+                        Angka <span id="info-digit"
+                            class="font-extrabold text-xl md:text-3xl text-blue-600 mx-1 bg-white px-2 py-0.5 rounded border border-blue-200 shadow-sm">-</span>
+                        berada di tempat <span id="info-place"
+                            class="font-bold text-purple-600 bg-purple-100 px-2 py-0.5 rounded text-sm md:text-xl">-</span>.
+                    </div>
+                    <div class="mt-2 text-sm md:text-lg font-medium text-slate-700">
+                        Nilainya: <span id="info-value"
+                            class="font-mono font-bold text-lg md:text-2xl text-orange-600">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. MENU GAME -->
+        <div id="game-menu" class="hidden-custom w-full max-w-5xl animate-pop px-2">
+            <button onclick="switchMode('menu')"
+                class="mb-4 flex items-center gap-2 text-slate-500 font-bold hover:text-blue-600 transition text-sm md:text-base"><i
+                    data-lucide="arrow-left" class="w-4 h-4 md:w-5 md:h-5"></i> Kembali</button>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+                <div onclick="startGame('detective')"
+                    class="bg-white p-3 md:p-5 rounded-xl md:rounded-2xl border-b-4 border-indigo-200 shadow-lg hover:-translate-y-1 transition cursor-pointer group">
+                    <div
+                        class="bg-indigo-100 w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center text-indigo-600 mb-3 group-hover:scale-110 transition">
+                        <i data-lucide="search" class="w-5 h-5 md:w-6 md:h-6"></i></div>
+                    <h3 class="font-bold text-sm md:text-lg text-slate-700 leading-tight">Detektif Angka</h3>
+                    <p class="text-[10px] md:text-xs text-slate-500 mt-1">Cari posisi angka!</p>
+                </div>
+                <div onclick="startGame('box')"
+                    class="bg-white p-3 md:p-5 rounded-xl md:rounded-2xl border-b-4 border-pink-200 shadow-lg hover:-translate-y-1 transition cursor-pointer group">
+                    <div
+                        class="bg-pink-100 w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center text-pink-600 mb-3 group-hover:scale-110 transition">
+                        <i data-lucide="box" class="w-5 h-5 md:w-6 md:h-6"></i></div>
+                    <h3 class="font-bold text-sm md:text-lg text-slate-700 leading-tight">Kotak Nilai</h3>
+                    <p class="text-[10px] md:text-xs text-slate-500 mt-1">Pasang ke kotak.</p>
+                </div>
+                <div onclick="startGame('compose')"
+                    class="bg-white p-3 md:p-5 rounded-xl md:rounded-2xl border-b-4 border-cyan-200 shadow-lg hover:-translate-y-1 transition cursor-pointer group">
+                    <div
+                        class="bg-cyan-100 w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center text-cyan-600 mb-3 group-hover:scale-110 transition">
+                        <i data-lucide="layers" class="w-5 h-5 md:w-6 md:h-6"></i></div>
+                    <h3 class="font-bold text-sm md:text-lg text-slate-700 leading-tight">Susun Angka</h3>
+                    <p class="text-[10px] md:text-xs text-slate-500 mt-1">Gabung nilai tempat.</p>
+                </div>
+                <div onclick="startGame('decompose')"
+                    class="bg-white p-3 md:p-5 rounded-xl md:rounded-2xl border-b-4 border-emerald-200 shadow-lg hover:-translate-y-1 transition cursor-pointer group">
+                    <div
+                        class="bg-emerald-100 w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center text-emerald-600 mb-3 group-hover:scale-110 transition">
+                        <i data-lucide="scissors" class="w-5 h-5 md:w-6 md:h-6"></i></div>
+                    <h3 class="font-bold text-sm md:text-lg text-slate-700 leading-tight">Bongkar Angka</h3>
+                    <p class="text-[10px] md:text-xs text-slate-500 mt-1">Geser & pasang.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. ARENA PERMAINAN -->
+        <div id="game-arena" class="hidden-custom w-full max-w-3xl px-2">
+            <div
+                class="bg-white rounded-3xl p-4 md:p-8 shadow-xl border-b-4 md:border-b-8 border-slate-200 relative min-h-[350px]">
+
+                <div class="flex justify-between items-center mb-4 md:mb-6 pb-3 md:pb-4 border-b border-slate-100">
+                    <button onclick="switchMode('game-menu')"
+                        class="bg-slate-100 p-2 rounded-lg text-slate-500 hover:bg-slate-200 active:scale-95"><i
+                            data-lucide="arrow-left" class="w-4 h-4 md:w-5 md:h-5"></i></button>
+
+                    <div class="flex items-center gap-2 md:gap-4">
+                        <div class="flex flex-col items-end">
+                            <span class="text-[9px] md:text-[10px] font-bold text-slate-400 uppercase">Skor</span>
+                            <span id="score-val"
+                                class="text-xl md:text-2xl font-black text-purple-600 leading-none">0</span>
+                        </div>
+                        <div class="flex text-yellow-400" id="star-container">
+                            <i data-lucide="star" class="w-5 h-5 md:w-6 md:h-6 text-slate-200 fill-slate-200"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mb-6 md:mb-8">
+                    <h3 id="game-title" class="text-lg md:text-xl font-bold text-indigo-600 mb-1">Nama Game</h3>
+                    <p id="game-instruction" class="text-slate-600 text-sm md:text-base font-medium leading-tight px-2">
+                        Instruksi game di sini.</p>
+                </div>
+
+                <div id="game-content" class="w-full flex flex-col items-center justify-center min-h-[150px]"></div>
+
+                <div id="game-feedback"
+                    class="hidden-custom mt-6 p-3 md:p-4 rounded-xl text-center font-bold animate-pop text-sm md:text-base">
+                </div>
+
+                <button id="btn-next-game" onclick="nextGameLevel()"
+                    class="hidden-custom w-full mt-6 btn-3d bg-slate-800 text-white py-2.5 md:py-3 rounded-xl font-bold text-base md:text-lg shadow-[0_4px_0_rgb(15,23,42)] flex justify-center items-center gap-2">
+                    Lanjut <i data-lucide="arrow-right" class="w-4 h-4 md:w-5 md:h-5"></i>
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- MODAL LOGOUT -->
+    <div id="logout-modal"
+        class="hidden-custom fixed inset-0 bg-black bg-opacity-50 z-[100] flex items-center justify-center p-4 backdrop-blur-sm animate-pop">
+        <div class="bg-white rounded-2xl p-6 md:p-8 max-w-sm w-full text-center shadow-2xl">
+            <div class="bg-red-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="log-out" class="w-8 h-8 text-red-600"></i>
+            </div>
+            <h3 class="text-xl md:text-2xl font-bold text-slate-800 mb-2">Ingin Keluar?</h3>
+            <p class="text-slate-500 mb-6 text-sm">Apakah kamu yakin ingin mengakhiri sesi belajar ini?</p>
+            <div class="flex gap-3">
+                <button onclick="closeLogoutModal()"
+                    class="flex-1 py-3 rounded-xl font-bold text-slate-600 bg-slate-100">Tidak</button>
+                <button onclick="performLogout()" class="flex-1 py-3 rounded-xl font-bold text-white bg-red-500">Ya,
+                    Keluar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL FOLLOW TIKTOK -->
+    <div id="follow-tiktok-modal"
+        class="hidden-custom fixed inset-0 bg-black bg-opacity-60 z-[100] flex items-center justify-center p-4 backdrop-blur-sm animate-pop">
+        <div class="bg-white rounded-2xl p-6 md:p-8 max-w-sm w-full text-center shadow-2xl relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-pink-500 via-red-500 to-yellow-500"></div>
+            
+            <div class="bg-gradient-to-br from-pink-100 to-red-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-pink-600" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+                </svg>
+            </div>
+            
+            <h3 class="text-xl md:text-2xl font-bold text-slate-800 mb-2">Sebelum Mulai... 🎉</h3>
+            <p class="text-slate-600 mb-4 text-sm md:text-base leading-relaxed">
+                Yuk follow TikTok <span class="font-bold text-pink-600">Pak Guru</span> untuk dapat materi belajar seru lainnya!
+            </p>
+            
+            <a href="https://www.tiktok.com/@winduka" target="_blank" rel="noopener noreferrer"
+                class="btn-3d w-full bg-gradient-to-r from-pink-500 to-red-500 text-white font-bold py-3 rounded-xl shadow-[0_4px_0_rgb(190,24,93)] text-base md:text-lg flex justify-center items-center gap-2 mb-3 hover:brightness-110 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+                </svg>
+                <span>Follow @winduka</span>
+            </a>
+            
+            <button onclick="closeFollowPopupAndProceed()"
+                class="w-full py-2.5 rounded-xl font-semibold text-slate-500 bg-slate-100 hover:bg-slate-200 transition text-sm">
+                Nanti saja, lanjutkan →
+            </button>
+            
+            <p class="text-[10px] text-slate-400 mt-4">Dengan follow, kamu mendukung kami untuk terus berkarya!</p>
+        </div>
+    </div>
+
+    <footer class="w-full text-center py-4 md:py-6 text-slate-400 text-[10px] md:text-xs mt-auto">
+        <p class="font-bold text-slate-500">Media Pembelajaran Interaktif SD</p>
+        <p>Rumah Angka Created By Fudak Winduko</p>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        const placeValues = ["Satuan", "Puluhan", "Ratusan", "Ribuan", "Puluh Ribu", "Ratus Ribu", "Jutaan", "Puluh Juta", "Ratus Juta", "Milyaran"];
+        const gradeConfigs = {
+            1: { max: 100, label: "Puluhan" },
+            2: { max: 1000, label: "Ratusan" },
+            3: { max: 10000, label: "Ribuan" },
+            4: { max: 100000, label: "Puluh Ribuan" },
+            5: { max: 1000000, label: "Ratus Ribuan" },
+            6: { max: 10000000, label: "Jutaan" }
+        };
+
+        const learnTexts = {
+            1: "<b>Nilai Tempat (Kelas 1)</b>:<br>Setiap angka dalam bilangan memiliki 'rumah' atau nilai tempat.<br>• <b>Satuan</b>: Angka paling kanan. Nilainya sesuai angkanya (1-9).<br>• <b>Puluhan</b>: Angka di sebelah kiri satuan. Satu puluhan sama dengan 10 satuan.",
+            2: "<b>Nilai Tempat (Kelas 2)</b>:<br>Kita belajar bilangan 3 angka:<br>• <b>Satuan</b>: Nilai terkecil (paling kanan).<br>• <b>Puluhan</b>: Kelompok sepuluh (tengah).<br>• <b>Ratusan</b>: Kelompok seratus (paling kiri). 1 Ratusan = 10 Puluhan.",
+            3: "<b>Nilai Tempat (Kelas 3)</b>:<br>Bilangan 4 angka sampai Ribuan:<br>• <b>Satuan, Puluhan, Ratusan</b>: (Seperti sebelumnya).<br>• <b>Ribuan</b>: Posisi ke-4 dari kanan. Contoh: 2.345, angka 2 adalah ribuan (nilainya 2.000).",
+            4: "<b>Nilai Tempat (Kelas 4)</b>:<br>Bilangan sampai 5 angka:<br>• <b>Ribuan</b>: (Lanjutan Kelas 3).<br>• <b>Puluh Ribuan</b>: Posisi ke-5 dari kanan. Contoh: 54.321, angka 5 berada di tempat puluh ribuan (nilainya 50.000).",
+            5: "<b>Nilai Tempat (Kelas 5)</b>:<br>Bilangan 6 angka semakin besar:<br>• <b>Puluh Ribuan</b>: (Lanjutan Kelas 4).<br>• <b>Ratus Ribuan</b>: Posisi ke-6 dari kanan. Contoh: 321.456, angka 3 berada di tempat ratus ribuan (nilainya 300.000).",
+            6: "<b>Nilai Tempat (Kelas 6)</b>:<br>Bilangan sampai 7 angka atau lebih:<br>• <b>Ratus Ribuan</b>: (Lanjutan Kelas 5).<br>• <b>Jutaan</b>: Posisi ke-7 dari kanan. Contoh: 5.432.100, angka 5 berada di tempat jutaan (nilainya 5.000.000)."
+        };
+
+        let state = {
+            grade: 1, score: 0, currentGameType: null, currentData: null, stars: 0, selectedItem: null, userName: "Sobat"
+        };
+
+        let dragSrcEl = null; let dragClone = null; let touchOffsetX = 0; let touchOffsetY = 0;
+        let isMuted = false;
+        const synth = window.speechSynthesis;
+
+        const SESSION_KEY = "rumah_angka_user_session";
+
+        window.addEventListener('load', () => {
+            const savedSession = localStorage.getItem(SESSION_KEY);
+            if (savedSession) {
+                const data = JSON.parse(savedSession);
+                state.userName = data.nama;
+                setGrade(parseInt(data.kelas));
+                finishLogin(false);
+            } else {
+                document.getElementById('login-screen').classList.remove('hidden-custom');
+            }
+        });
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-login');
+            const loader = document.getElementById('login-loading');
+
+            const nama = document.getElementById('input-nama').value;
+            const kelas = document.getElementById('input-kelas').value;
+            const sekolah = document.getElementById('input-sekolah').value;
+            const kecamatan = document.getElementById('input-kecamatan').value;
+            const guru = document.getElementById('input-guru').value;
+
+            btn.classList.add('hidden-custom');
+            loader.classList.remove('hidden-custom');
+
+            const sessionData = {
+                nama, sekolah, kecamatan, kelas, guru,
+                loginAt: new Date().toLocaleString()
+            };
+            localStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
+
+            state.userName = nama;
+            setGrade(parseInt(kelas));
+
+            setTimeout(() => {
+                showFollowPopup();
+            }, 500);
+        }
+
+        function finishLogin(withVoice = true) {
+            document.getElementById('login-screen').classList.add('hidden-custom');
+            document.getElementById('app-header').classList.remove('hidden-custom');
+            document.getElementById('user-name-display').innerText = state.userName.split(" ")[0];
+            switchMode('main-menu');
+            if (withVoice) speak(`Halo ${state.userName}, selamat belajar!`);
+        }
+
+        function showFollowPopup() {
+            document.getElementById('login-screen').classList.add('hidden-custom');
+            document.getElementById('login-loading').classList.add('hidden-custom');
+            document.getElementById('follow-tiktok-modal').classList.remove('hidden-custom');
+        }
+
+        function closeFollowPopupAndProceed() {
+            document.getElementById('follow-tiktok-modal').classList.add('hidden-custom');
+            finishLogin(true);
+        }
+
+        function performLogout() {
+            localStorage.removeItem(SESSION_KEY);
+            closeLogoutModal();
+            state.score = 0; state.stars = 0; state.userName = "Sobat";
+            updateScoreUI();
+
+            document.getElementById('app-header').classList.add('hidden-custom');
+            ['main-menu', 'learn-mode', 'game-menu', 'game-arena'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden-custom');
+            });
+
+            document.getElementById('login-screen').classList.remove('hidden-custom');
+            document.getElementById('login-form').reset();
+            document.getElementById('btn-login').classList.remove('hidden-custom');
+            document.getElementById('login-loading').classList.add('hidden-custom');
+
+            speak("Sampai jumpa!");
+        }
+
+        function showLogoutConfirm() { document.getElementById('logout-modal').classList.remove('hidden-custom'); }
+        function closeLogoutModal() { document.getElementById('logout-modal').classList.add('hidden-custom'); }
+
+        function setGrade(g) {
+            state.grade = g;
+            [1, 2, 3, 4, 5, 6].forEach(grade => {
+                const btn = document.getElementById(`btn-grade-${grade}`);
+                if (btn) {
+                    if (grade === g) {
+                        btn.className = "btn-3d flex-shrink-0 px-3 py-1 md:px-4 md:py-1.5 rounded-full border-b-2 md:border-b-4 font-bold text-[10px] md:text-sm transition-all whitespace-nowrap bg-green-500 border-green-700 text-white shadow-[0_4px_0_rgb(21,128,61)] transform scale-105";
+                    } else {
+                        btn.className = "btn-3d flex-shrink-0 px-3 py-1 md:px-4 md:py-1.5 rounded-full border-b-2 md:border-b-4 font-bold text-[10px] md:text-sm transition-all whitespace-nowrap bg-white border-gray-200 text-gray-400 shadow-sm";
+                    }
+                }
+            });
+
+            const desc = document.getElementById('grade-desc');
+            if (desc) desc.innerText = `Materi Kelas ${g}: Bilangan sampai ${formatNumber(gradeConfigs[g].max)}`;
+
+            const explanation = document.getElementById('learn-explanation');
+            if (explanation) explanation.innerHTML = learnTexts[g] || "Mari belajar nilai tempat bersama!";
+
+            if (!document.getElementById('learn-mode').classList.contains('hidden-custom')) generateLearnNumber();
+        }
+
+        function switchMode(mode) {
+            const idMap = { 'menu': 'main-menu', 'learn': 'learn-mode', 'game-menu': 'game-menu', 'game-arena': 'game-arena' };
+            const targetId = idMap[mode] || mode;
+
+            ['main-menu', 'learn-mode', 'game-menu', 'game-arena', 'login-screen'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden-custom');
+            });
+
+            const targetEl = document.getElementById(targetId);
+            if (targetEl) {
+                targetEl.classList.remove('hidden-custom');
+                void targetEl.offsetWidth;
+                targetEl.classList.add('animate-pop');
+            }
+
+            if (mode === 'learn') generateLearnNumber();
+            if (mode === 'game-menu') { state.score = 0; state.stars = 0; updateScoreUI(); }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleSound() {
+            isMuted = !isMuted;
+            const icon = isMuted ? "volume-x" : "volume-2";
+            document.getElementById('btn-sound-mobile').innerHTML = `<i data-lucide="${icon}" class="w-5 h-5"></i>`;
+            document.getElementById('btn-sound-desktop').innerHTML = `<i data-lucide="${icon}" class="w-5 h-5"></i>`;
+            if (isMuted) synth.cancel();
+            lucide.createIcons();
+        }
+
+        function speak(text) {
+            if (isMuted) return;
+            synth.cancel();
+            const u = new SpeechSynthesisUtterance(text.replace(/<br>/g, ' ').replace(/<b>/g, '').replace(/<\/b>/g, ''));
+            u.lang = 'id-ID'; u.rate = 0.95;
+            synth.speak(u);
+        }
+
+        function formatNumber(num) { return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+
+        function getRandomNumber() {
+            const cfg = gradeConfigs[state.grade];
+            const min = Math.max(1, Math.floor(cfg.max / 10));
+            return Math.floor(Math.random() * (cfg.max - min)) + min;
+        }
+
+        function generateLearnNumber() {
+            const num = getRandomNumber();
+            const str = num.toString();
+            const container = document.getElementById('learn-container');
+            container.innerHTML = '';
+            document.getElementById('learn-info').classList.add('opacity-0', 'translate-y-4');
+
+            [...str].forEach((digit, i) => {
+                const placeIdx = str.length - 1 - i;
+                const placeVal = parseInt(digit) * Math.pow(10, placeIdx);
+                const color = getColor(placeIdx);
+
+                const el = document.createElement('div');
+                el.className = `digit-card w-8 h-12 md:w-14 md:h-20 flex items-center justify-center text-xl md:text-4xl font-bold bg-white border-b-2 md:border-b-4 rounded-lg md:rounded-xl shadow-md transition-all ${color}`;
+                el.innerText = digit;
+                el.onclick = () => {
+                    document.querySelectorAll('.digit-card').forEach(d => d.classList.remove('ring-4', 'ring-yellow-400', 'scale-110'));
+                    el.classList.add('ring-4', 'ring-yellow-400', 'scale-110');
+                    document.getElementById('info-digit').innerText = digit;
+                    document.getElementById('info-place').innerText = placeValues[placeIdx];
+                    document.getElementById('info-value').innerText = formatNumber(placeVal);
+                    const info = document.getElementById('learn-info');
+                    info.classList.remove('opacity-0', 'translate-y-4');
+                    speak(`Angka ${digit}, menempati ${placeValues[placeIdx]}, nilainya ${placeVal}`);
+                };
+                container.appendChild(el);
+
+                if (placeIdx > 0 && placeIdx % 3 === 0) {
+                    const dot = document.createElement('div');
+                    dot.className = "text-xl md:text-2xl font-bold text-slate-300 self-end mb-2";
+                    dot.innerText = ".";
+                    container.appendChild(dot);
+                }
+            });
+        }
+
+        function getColor(idx) {
+            if (idx <= 2) return "border-green-600 text-green-600";
+            if (idx <= 5) return "border-blue-600 text-blue-600";
+            return "border-orange-600 text-orange-600";
+        }
+
+        function startGame(type) {
+            state.currentGameType = type;
+            switchMode('game-arena');
+            nextGameLevel();
+        }
+
+        function nextGameLevel() {
+            document.getElementById('game-content').style.pointerEvents = 'auto';
+            document.getElementById('game-feedback').classList.add('hidden-custom');
+            document.getElementById('btn-next-game').classList.add('hidden-custom');
+            document.getElementById('game-content').innerHTML = '';
+            state.selectedItem = null;
+
+            const num = getRandomNumber();
+            state.currentData = { number: num, str: num.toString() };
+
+            const titles = { 'detective': '🕵️ Detektif Angka', 'box': '📦 Kotak Nilai Tempat', 'compose': '🧱 Susun Bilangan', 'decompose': '✂️ Bongkar Angka' };
+            document.getElementById('game-title').innerText = titles[state.currentGameType];
+
+            if (state.currentGameType === 'detective') renderDetective(num);
+            else if (state.currentGameType === 'box') renderBoxGame(num);
+            else if (state.currentGameType === 'compose') renderComposeGame(num);
+            else if (state.currentGameType === 'decompose') renderDecomposeGame(num);
+        }
+
+        function renderDetective(num) {
+            const str = num.toString();
+            let targetIdx = Math.floor(Math.random() * str.length);
+            const targetPlace = placeValues[str.length - 1 - targetIdx];
+
+            document.getElementById('game-instruction').innerHTML = `Temukan angka di tempat <strong class="text-purple-600 bg-purple-50 px-1 rounded">${targetPlace}</strong>!`;
+            speak(`Manakah angka yang menempati tempat ${targetPlace}?`);
+
+            const container = document.createElement('div');
+            container.className = "flex flex-wrap justify-center items-end gap-1.5 md:gap-2";
+
+            [...str].forEach((d, i) => {
+                const btn = document.createElement('button');
+                btn.className = "w-10 h-14 md:w-14 md:h-20 bg-white border-b-2 md:border-b-4 border-slate-200 rounded-lg md:rounded-xl text-2xl md:text-4xl font-bold text-slate-700 shadow-sm active:scale-95 transition hover:bg-blue-50";
+                btn.innerText = d;
+                btn.onclick = () => checkDetective(i, targetIdx, btn);
+                container.appendChild(btn);
+
+                if ((str.length - 1 - i) % 3 === 0 && i !== str.length - 1) {
+                    const dot = document.createElement('span');
+                    dot.className = "text-xl md:text-3xl text-slate-300 font-bold self-end mb-2";
+                    dot.innerText = ".";
+                    container.appendChild(dot);
+                }
+            });
+            document.getElementById('game-content').appendChild(container);
+        }
+
+        function checkDetective(clickedIdx, correctIdx, btn) {
+            if (clickedIdx === correctIdx) {
+                btn.className = "w-10 h-14 md:w-14 md:h-20 bg-green-500 border-b-2 md:border-b-4 border-green-700 rounded-lg md:rounded-xl text-2xl md:text-4xl font-bold text-white scale-110";
+                showFeedback(true, "Hebat! Ketemu.");
+            } else {
+                btn.className = "w-10 h-14 md:w-14 md:h-20 bg-red-500 border-b-2 border-red-700 rounded-lg md:rounded-xl text-2xl md:text-4xl font-bold text-white opacity-50";
+                showFeedback(false, "Ups, bukan.");
+            }
+        }
+
+        function renderBoxGame(num) {
+            const str = num.toString();
+            let indices = Array.from({ length: str.length }, (_, i) => i);
+            indices.sort(() => Math.random() - 0.5);
+            const activeIndices = indices.slice(0, Math.min(4, str.length));
+
+            document.getElementById('game-instruction').innerHTML = `
+                <div class="flex flex-col items-center">
+                    <div class="text-2xl md:text-5xl font-mono font-black text-slate-700 tracking-widest bg-white px-4 py-2 rounded-xl border-2 mb-2">
+                        ${formatNumber(num)}
+                    </div>
+                    <div class="text-xs md:text-sm font-medium text-slate-600 bg-blue-50 px-3 py-1 rounded-full">
+                        👇 Klik <strong>Angka</strong>, lalu klik <strong>Kotak</strong>!
+                    </div>
+                </div>
+            `;
+
+            const sourceContainer = document.createElement('div');
+            sourceContainer.className = "flex flex-wrap justify-center gap-2 mb-4 mt-2";
+
+            const targetContainer = document.createElement('div');
+            targetContainer.className = "flex flex-wrap justify-center gap-1.5 md:gap-3";
+
+            activeIndices.forEach(idx => {
+                const digit = str[idx];
+                const place = placeValues[str.length - 1 - idx];
+                const item = document.createElement('button');
+                item.className = "digit-item w-10 h-10 md:w-16 md:h-16 bg-blue-500 text-white font-bold text-xl md:text-3xl rounded-lg border-b-4 border-blue-700 active:scale-95";
+                item.innerText = digit;
+                item.dataset.place = place;
+                item.dataset.digit = digit;
+                item.onclick = () => selectItemForBox(item);
+                sourceContainer.appendChild(item);
+            });
+
+            for (let i = 0; i < str.length; i++) {
+                const place = placeValues[str.length - 1 - i];
+                const box = document.createElement('div');
+                box.className = "slot-box w-[60px] h-20 md:w-28 md:h-32 bg-slate-50 border-2 border-dashed border-slate-300 rounded-lg flex flex-col items-center justify-between py-2";
+
+                const label = document.createElement('span');
+                label.className = "text-[8px] md:text-xs font-bold text-slate-500 uppercase px-0.5 leading-tight";
+                label.innerText = place;
+
+                const placeholder = document.createElement('div');
+                placeholder.className = "slot-placeholder w-8 h-8 md:w-14 md:h-14 rounded bg-slate-200 opacity-40";
+
+                box.appendChild(placeholder);
+                box.appendChild(label);
+                box.dataset.targetPlace = place;
+                box.onclick = () => placeItemInBox(box);
+                targetContainer.appendChild(box);
+            }
+
+            const wrapper = document.getElementById('game-content');
+            wrapper.appendChild(sourceContainer);
+            wrapper.appendChild(targetContainer);
+            state.remainingBoxes = activeIndices.length;
+        }
+
+        function selectItemForBox(el) {
+            if (el.style.visibility === 'hidden') return;
+            document.querySelectorAll('.digit-item').forEach(d => d.classList.remove('item-selected'));
+            el.classList.add('item-selected');
+            state.selectedItem = el;
+            speak(el.innerText);
+        }
+
+        function placeItemInBox(box) {
+            if (box.classList.contains('bg-green-50')) return;
+            if (!state.selectedItem) { speak("Pilih angkanya dulu"); return; }
+            const itemPlace = state.selectedItem.dataset.place;
+            const itemDigit = state.selectedItem.dataset.digit;
+            const boxPlace = box.dataset.targetPlace;
+
+            if (itemPlace === boxPlace) {
+                box.innerHTML = `<div class="w-10 h-10 md:w-16 md:h-16 bg-green-500 text-white rounded-lg flex items-center justify-center font-bold text-xl md:text-3xl border-b-4 border-green-700 animate-pop">${itemDigit}</div><span class="text-[8px] md:text-xs font-bold text-green-700 uppercase px-0.5 mt-1">${boxPlace}</span>`;
+                box.className = "slot-box w-[60px] h-20 md:w-28 md:h-32 bg-green-50 border-2 border-green-400 rounded-lg flex flex-col items-center justify-between py-2 shadow-sm";
+                state.selectedItem.style.visibility = 'hidden';
+                state.selectedItem = null;
+                state.remainingBoxes--;
+                if (state.remainingBoxes === 0) showFeedback(true, "Luar biasa! Tepat.");
+                else speak("Benar!");
+            } else {
+                speak("Salah kotak.");
+                box.classList.add('bg-red-100', 'border-red-400');
+                setTimeout(() => box.classList.remove('bg-red-100', 'border-red-400'), 500);
+            }
+        }
+
+        function renderComposeGame(num) {
+            const str = num.toString();
+            let parts = [];
+            [...str].forEach((d, i) => {
+                if (d !== '0') parts.push(formatNumber(parseInt(d) * Math.pow(10, str.length - 1 - i)));
+            });
+
+            document.getElementById('game-instruction').innerText = "Jumlahkan nilai tempat berikut!";
+
+            const question = document.createElement('div');
+            question.className = "text-base md:text-2xl font-bold text-slate-700 mb-4 text-center bg-slate-50 p-4 rounded-xl border leading-relaxed";
+            question.innerText = parts.join(" + ") + " = ...";
+
+            const inputDiv = document.createElement('div');
+            inputDiv.className = "flex flex-col gap-3 w-full max-w-xs";
+
+            const input = document.createElement('input');
+            input.type = "tel";
+            input.className = "w-full p-4 text-center text-xl md:text-2xl font-bold border-2 border-slate-300 rounded-xl";
+            input.placeholder = "Jawaban...";
+
+            const btn = document.createElement('button');
+            btn.className = "btn-3d bg-blue-600 text-white py-3 rounded-xl font-bold shadow-[0_4px_0_rgb(37,99,235)]";
+            btn.innerText = "Jawab";
+            btn.onclick = () => {
+                const val = input.value.replace(/\./g, '');
+                if (parseInt(val) === num) showFeedback(true, `Benar! ${formatNumber(num)}`);
+                else {
+                    showFeedback(false, `Coba hitung lagi.`);
+                    input.classList.add('border-red-500');
+                    setTimeout(() => input.classList.remove('border-red-500'), 1000);
+                }
+            };
+
+            inputDiv.appendChild(input);
+            inputDiv.appendChild(btn);
+            document.getElementById('game-content').appendChild(question);
+            document.getElementById('game-content').appendChild(inputDiv);
+        }
+
+        function renderDecomposeGame(num) {
+            const str = num.toString();
+            let components = [];
+            [...str].forEach((d, i) => {
+                if (d !== '0') components.push({ formatted: formatNumber(parseInt(d) * Math.pow(10, str.length - 1 - i)) });
+            });
+
+            document.getElementById('game-instruction').innerHTML = `
+                <div class="text-xs md:text-sm font-medium text-slate-600 bg-emerald-50 px-4 py-2 rounded-full border border-emerald-100 mb-2">
+                    👇 <strong>Geser</strong> Kepingan Angka ke Kotak Kosong!
+                </div>
+            `;
+
+            const equationContainer = document.createElement('div');
+            equationContainer.className = "flex flex-col items-center w-full mb-4 md:mb-8";
+
+            const mainNum = document.createElement('div');
+            mainNum.className = "text-3xl md:text-5xl font-black text-slate-700 mb-4 tracking-widest";
+            mainNum.innerText = formatNumber(num);
+            equationContainer.appendChild(mainNum);
+
+            const slotsArea = document.createElement('div');
+            slotsArea.className = "flex flex-wrap justify-center items-center gap-2 w-full";
+
+            state.remainingDecompose = components.length;
+
+            components.forEach((comp, index) => {
+                if (index > 0) {
+                    const plus = document.createElement('div');
+                    plus.className = "text-xl font-bold text-slate-400";
+                    plus.innerText = "+";
+                    slotsArea.appendChild(plus);
+                }
+                const slot = document.createElement('div');
+                slot.className = "decompose-slot drop-zone min-w-[70px] md:min-w-[90px] h-12 md:h-16 bg-slate-100 border-2 border-dashed border-slate-300 rounded-lg flex items-center justify-center";
+                slot.dataset.targetValue = comp.formatted;
+                slot.innerHTML = `<span class="text-slate-400 font-bold pointer-events-none">?</span>`;
+                slotsArea.appendChild(slot);
+            });
+
+            equationContainer.appendChild(slotsArea);
+
+            const optionsContainer = document.createElement('div');
+            optionsContainer.className = "flex flex-wrap justify-center gap-2 md:gap-4 mt-4 min-h-[60px]";
+
+            let shuffledOptions = [...components].sort(() => Math.random() - 0.5);
+            shuffledOptions.forEach(opt => {
+                const btn = document.createElement('div');
+                btn.className = "draggable-source px-4 py-2 bg-white border-b-4 border-emerald-600 rounded-lg font-bold text-slate-700 shadow-md";
+                btn.innerText = opt.formatted;
+                btn.dataset.value = opt.formatted;
+                initDrag(btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            document.getElementById('game-content').appendChild(equationContainer);
+            document.getElementById('game-content').appendChild(optionsContainer);
+        }
+
+        function initDrag(el) {
+            el.addEventListener('mousedown', handleDragStart);
+            el.addEventListener('touchstart', handleDragStart, { passive: false });
+        }
+
+        function handleDragStart(e) {
+            if (e.type === 'touchstart') e.preventDefault();
+            const original = e.target.closest('.draggable-source');
+            if (!original) return;
+
+            const clientX = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX;
+            const clientY = e.type === 'touchstart' ? e.touches[0].clientY : e.clientY;
+
+            const clone = original.cloneNode(true);
+            clone.classList.add('dragging-clone');
+            const rect = original.getBoundingClientRect();
+            clone.style.left = rect.left + 'px';
+            clone.style.top = rect.top + 'px';
+            clone.style.width = rect.width + 'px';
+
+            touchOffsetX = clientX - rect.left;
+            touchOffsetY = clientY - rect.top;
+
+            document.body.appendChild(clone);
+            dragClone = clone; dragSrcEl = original;
+            original.classList.add('opacity-0');
+
+            document.addEventListener('mousemove', handleDragMove);
+            document.addEventListener('touchmove', handleDragMove, { passive: false });
+            document.addEventListener('mouseup', handleDragEnd);
+            document.addEventListener('touchend', handleDragEnd);
+        }
+
+        function handleDragMove(e) {
+            if (!dragClone) return;
+            const clientX = e.type === 'touchmove' ? e.touches[0].clientX : e.clientX;
+            const clientY = e.type === 'touchmove' ? e.touches[0].clientY : e.clientY;
+            dragClone.style.left = (clientX - touchOffsetX) + 'px';
+            dragClone.style.top = (clientY - touchOffsetY) + 'px';
+
+            dragClone.style.display = 'none';
+            const elemBelow = document.elementFromPoint(clientX, clientY);
+            dragClone.style.display = 'block';
+
+            const dropZone = elemBelow ? elemBelow.closest('.drop-zone') : null;
+            document.querySelectorAll('.drop-hover').forEach(el => el.classList.remove('drop-hover'));
+            if (dropZone && !dropZone.classList.contains('slot-filled')) dropZone.classList.add('drop-hover');
+        }
+
+        function handleDragEnd(e) {
+            if (!dragClone) return;
+            const clientX = e.type === 'touchend' ? e.changedTouches[0].clientX : e.clientX;
+            const clientY = e.type === 'touchend' ? e.changedTouches[0].clientY : e.clientY;
+
+            dragClone.style.display = 'none';
+            const elemBelow = document.elementFromPoint(clientX, clientY);
+            const dropZone = elemBelow ? elemBelow.closest('.drop-zone') : null;
+
+            let success = false;
+            if (dropZone && !dropZone.classList.contains('slot-filled')) {
+                if (dragSrcEl.dataset.value === dropZone.dataset.targetValue) {
+                    success = true;
+                    dropZone.innerHTML = dragSrcEl.dataset.value;
+                    dropZone.classList.add('slot-filled', 'bg-white', 'border-emerald-500', 'text-emerald-700', 'font-bold');
+                    speak(dragSrcEl.dataset.value);
+                    dragSrcEl.remove();
+                    state.remainingDecompose--;
+                    if (state.remainingDecompose === 0) showFeedback(true, "Luar biasa!");
+                } else {
+                    speak("Bukan disitu.");
+                }
+            }
+
+            if (!success) dragSrcEl.classList.remove('opacity-0');
+            dragClone.remove(); dragClone = null; dragSrcEl = null;
+            document.removeEventListener('mousemove', handleDragMove);
+            document.removeEventListener('touchmove', handleDragMove);
+            document.removeEventListener('mouseup', handleDragEnd);
+            document.removeEventListener('touchend', handleDragEnd);
+        }
+
+        function showFeedback(isCorrect, text) {
+            const box = document.getElementById('game-feedback');
+            box.classList.remove('hidden-custom', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+            if (isCorrect) {
+                box.classList.add('bg-green-100', 'text-green-800');
+                box.innerHTML = `🎉 ${text}`;
+                speak("Benar! Hebat.");
+                addScore();
+                document.getElementById('btn-next-game').classList.remove('hidden-custom');
+                document.getElementById('game-content').style.pointerEvents = 'none';
+            } else {
+                box.classList.add('bg-red-100', 'text-red-800');
+                box.innerHTML = `💪 ${text}`;
+                speak("Coba lagi.");
+            }
+        }
+
+        function addScore() { state.score += 10; updateScoreUI(); }
+        function updateScoreUI() {
+            document.getElementById('score-val').innerText = state.score;
+            const starCount = Math.floor(state.score / 50);
+            const container = document.getElementById('star-container');
+            container.innerHTML = '';
+            for (let i = 0; i < Math.min(5, starCount); i++) container.innerHTML += `<i data-lucide="star" class="w-5 h-5 md:w-6 md:h-6 text-yellow-400 fill-yellow-400"></i>`;
+            for (let i = starCount; i < 5; i++) container.innerHTML += `<i data-lucide="star" class="w-5 h-5 md:w-6 md:h-6 text-slate-200 fill-slate-200"></i>`;
+            lucide.createIcons();
+        }
+    </script>
+</body>
+
+</html>
